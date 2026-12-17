@@ -2,7 +2,7 @@
 
 DevDesk is a local desktop workspace for development tasks, bug investigations, notes, code snippets, work sessions, journals and reports. It uses Electron, React, strict TypeScript and SQLite. The packaged application runs offline. It has no account, cloud sync, telemetry or AI dependency.
 
-![DevDesk dashboard with local demonstration data](docs/dashboard.png)
+![DevDesk Today with the task inspector](docs/today.png)
 
 ## Start on Windows
 
@@ -10,11 +10,17 @@ Run **release/DevDesk Setup 1.0.0.exe** to install the x64 build, or launch **re
 
 The first launch opens **Demo workspace**. Its data is editable and persists. Open **Settings → Open personal workspace** to start with a separate, empty database. Set your own display name and appearance under Preferences. Settings also lets you return to the demo or remove its database. Removing it leaves independent backup files intact. Opening the demo again recreates the examples. Stop any active or paused timer before switching workspaces.
 
+## Today and the task inspector
+
+DevDesk opens on Today. Select a task to edit it alongside the list. Use the expand button for full details, or the target icon for focus mode. Esc leaves focus mode. The timer runs independently of the view. Drag the inner edge of either side panel to resize it. On narrow windows the sidebar automatically uses icons while the inspector is open.
+
+In Settings, choose a wallpaper, accent color, theme or reduced transparency and save your preferences. A custom wallpaper is stored locally in the workspace database. The reduced motion setting follows the operating system.
+
 ## Daily workflow
 
 1. Capture an idea with Ctrl+N, the dashboard input or the global quick capture window. Unassigned tasks appear in Inbox. Assign a project and schedule the task in its drawer.
 2. Use **Today** to choose up to three priorities. Set a task's planned date to today to schedule it. The deadline is independent. Overdue, active and blocked tasks can still appear after postponement. The date on a calendar drop always changes the plan. A flag identifies a deadline.
-3. Open a task by its title. The pencil changes a title inline. The right-click menu provides duplication, scheduling, archiving and trash. Select rows for bulk actions. Choose **Filters** to save named searches. Manual ordering uses the arrows. In Kanban, drag the grip between cards or use the status selector and up/down buttons. Project pages provide a scoped list and board.
+3. Open a task by its title. Edit the title at the top of the inspector. Open Filters for the bulk action to move unfinished work to tomorrow. The right-click menu provides duplication, scheduling, archiving and trash. Select rows for bulk actions. Choose **Filters** to save named searches. Manual ordering uses the arrows. In Kanban, drag the grip between cards or use the status selector and up/down buttons. Project pages provide a scoped list and board.
 4. Use the Bug type in the same task editor for reproduction steps, severity, version, resolution, screenshots and diagnostics. Checklist items stay within a task. Subtasks are separate linked records. Hold Ctrl to select multiple dependencies. A dependency records a relationship without automatically changing status.
 5. Choose daily, weekly or monthly recurrence to create the next task on completion. Planned and due dates each advance from their own prior value. The next task resets checklist completion and starts without a reminder. Future occurrences appear when created.
 6. Start a timer or focus session. Pausing closes a time interval. Resume starts a new interval so a break is excluded. The header shows the current interval. The totals combine all intervals. Stop a timer before correcting its entries. Time Tracking also supports manual entries.
@@ -23,7 +29,7 @@ The first launch opens **Demo workspace**. Its data is editable and persists. Op
 
 ### Notes and code
 
-Notes support rich text, Markdown typing shortcuts, code, tables, lists, local images, hyperlinks, folders, tags, pinning and task/note links. Use the template menu for meeting minutes, migrations, APIs, investigations, deployment, research, troubleshooting or daily work. Once a note has a title, edits autosave after a brief pause. Use the footer button before immediately closing the application. Task and snippet edits require saving. Journal and report drafts also autosave and have explicit save buttons.
+Notes support rich text, Markdown typing shortcuts, code, tables, lists, local images, hyperlinks, folders, tags, pinning and task/note links. Use the template menu for meeting minutes, migrations, APIs, investigations, deployment, research, troubleshooting or daily work. Once a note has a title, edits autosave after a brief pause. Use the footer button before immediately closing the application. The inspector saves the next step automatically and saves titles on blur. Use Save description after rich text edits. Changes in the expanded task and snippet editors require saving. Journal and report drafts also autosave and have explicit save buttons.
 
 Snippets have categories, project links, tags, favorites, language highlighting and copy. Export JSON writes the active library. Import uses a DevDesk JSON array and creates new IDs without project assignments to avoid overwriting records. Image and JSON pickers accept files up to 8 MB. Screenshots and inserted note images are embedded. File references and project directories store paths only.
 
@@ -31,6 +37,7 @@ Snippets have categories, project links, tags, favorites, language highlighting 
 
 | Keys | Action |
 | --- | --- |
+| Ctrl+Shift+Space | Quick Add for Today. Esc keeps the draft until you quit. |
 | Ctrl+K | Search the workspace and run commands |
 | Ctrl+N / Ctrl+Shift+N | Create a task / note |
 | Ctrl+F | Find on the current page |

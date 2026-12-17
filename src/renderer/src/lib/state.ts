@@ -33,6 +33,10 @@ export const day = (d: Date | number = new Date()) => format(d, 'yyyy-MM-dd')
 export const active = <T extends Item>(items: T[]) => items.filter((x) => x.state === 'active')
 export const selected = (t: Task, project: string) => !project || t.project === project
 export type UI = {
+  selectedId?: string
+  focusMode?: boolean
+  quick?: boolean
+  recent?: string[]
   edit?: Item
   palette?: boolean
   notifications?: boolean

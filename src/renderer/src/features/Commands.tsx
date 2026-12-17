@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Search } from 'lucide-react'
+import { motion } from 'motion/react'
 import { groups, path } from '@/App'
 import { Modal, edit, newTask, Empty } from '@/components/common'
 import { note, themes, openTask, shortcuts } from '../../../shared/model'
@@ -11,7 +13,7 @@ export function fuzzy(text: string, q: string) {
 }
 export function Commands() {
   const d = useData(),
-    { palette, set } = useUI(),
+    { palette, set, recent = [] } = useUI(),
     go = useNavigate(),
     [q, search] = useState(''),
     [index, focus] = useState(0),
@@ -53,6 +55,12 @@ export function Commands() {
       if (e.key === 'Escape') {
         close()
         set({ query: '' })
+        return
+      }
+      if (e.ctrlKey && e.shiftKey && e.code === 'Space') {
+        e.preventDefault()
+        close()
+        set({ quick: true })
         return
       }
       const key = [(e.ctrlKey || e.metaKey) && 'Ctrl', e.shiftKey && 'Shift', e.altKey && 'Alt', e.key]
@@ -107,7 +115,7 @@ export function Commands() {
       </Modal>
     )
   if (!palette) return null
-  const options = [
+  const results = [
     ...['New task', 'New note', ...pages, 'Generate daily report'].map((title) => ({
       title,
       group: 'Command',
@@ -123,45 +131,61 @@ export function Commands() {
     ...[...active(d.tasks), ...active(d.projects), ...active(d.notes), ...active(d.snippets)].map(
       (i) => ({ title: i.title, id: i.id, group: i.kind, fn: () => edit(i) }),
     ),
-    ...d.tasks
-      .filter(openTask)
-      .map((t) => ({
-        title: 'Start timer · ' + t.title,
-        id: '',
-        group: 'Time',
-        fn: () => run({ op: 'timer', command: 'start', task: t.id }),
-      })),
+    ...d.tasks.filter(openTask).map((t) => ({
+      title: 'Start timer · ' + t.title,
+      id: '',
+      group: 'Time',
+      fn: () => run({ op: 'timer', command: 'start', task: t.id }),
+    })),
   ].filter((x) => ids.includes(x.id) || fuzzy(x.title, q.toLowerCase()))
+  const options = q
+    ? results
+    : [
+        ...recent.flatMap((id) =>
+          results.filter((v) => v.id === id).map((v) => ({ ...v, group: 'Recent' })),
+        ),
+        ...results.filter((v) => !recent.includes(v.id)),
+      ]
+  options.length = Math.min(100, options.length)
   function choose(n: number) {
+    const id = options[n]?.id
+    if (id) set({ recent: [id, ...recent.filter((i) => i !== id)].slice(0, 5) })
     close()
     options[n]?.fn()
   }
   return (
     <Modal close={close}>
-      <input
-        className="w-11/12"
-        autoFocus
-        maxLength={500}
-        placeholder="Search workspace or run a command…"
-        value={q}
-        onChange={(e) => {
-          search(e.target.value)
-          focus(0)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') choose(index)
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault()
-            focus((index + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % (options.length || 1))
-          }
-        }}
-      />
+      <div className="row spotlight">
+        <Search />
+        <input
+          className="w-11/12"
+          autoFocus
+          maxLength={500}
+          placeholder="Search workspace or run a command…"
+          value={q}
+          onChange={(e) => {
+            search(e.target.value)
+            focus(0)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') choose(index)
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              focus((index + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % (options.length || 1))
+            }
+          }}
+        />
+      </div>
       <div className="results">
-        {options.map((v, n) => (
-          <button className={index === n ? 'current' : ''} key={n} onClick={() => choose(n)}>
-            <span className="truncate">{v.title}</span>
-            <small>{v.group}</small>
-          </button>
+        {options.slice(0, 100).map((v, n) => (
+          <div key={n}>
+            {options[n - 1]?.group !== v.group && <h6>{v.group}</h6>}
+            <button className={index === n ? 'current' : ''} key={n} onClick={() => choose(n)}>
+              {index === n && <motion.i className="selection" layoutId="result" />}
+              <span className="truncate">{v.title}</span>
+              <small>{d.prefs.keys[v.title] || v.group}</small>
+            </button>
+          </div>
         ))}
         {!options.length && <Empty>No matches</Empty>}
       </div>

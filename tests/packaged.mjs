@@ -14,7 +14,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   assert.equal(await app.evaluate(({ app }) => app.isPackaged), true)
   assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), profile)
-  await page.locator('.hero').waitFor()
+  await page.locator('.today-head').waitFor()
   const input = page.locator('.quick input')
   const title = 'Packaged SQLite write'
   await input.fill(title)

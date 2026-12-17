@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, CircleCheck, Plus, Inbox, ArrowRight, Flag, X, ChevronRight } from 'lucide-react'
@@ -25,15 +26,13 @@ export const edit = (item?: Item) => useUI.getState().set({ edit: item, context:
 export const newTask = (v: Partial<Task> = {}) => task.parse({ title: 'New task', ...v })
 export const context = (item: Item) => (e: React.MouseEvent) => {
   e.preventDefault()
-  useUI
-    .getState()
-    .set({
-      context: {
-        item,
-        x: Math.min(innerWidth - 200, e.clientX),
-        y: Math.min(innerHeight - 280, e.clientY),
-      },
-    })
+  useUI.getState().set({
+    context: {
+      item,
+      x: Math.min(innerWidth - 200, e.clientX),
+      y: Math.min(innerHeight - 280, e.clientY),
+    },
+  })
 }
 export function Empty({ children = 'Nothing here yet' }: { children?: ReactNode }) {
   return (
@@ -78,15 +77,29 @@ export function Due({ t }: { t: Task }) {
   return t.due ? (
     <small className={overdue(t) ? 'red' : ''} title={'Deadline ' + t.due}>
       {t.due === day() ? 'Today' : t.due === tomorrow() ? 'Tomorrow' : format(parseISO(t.due), 'MMM d')}
+      {t.dueTime && ' · ' + t.dueTime}
     </small>
   ) : null
+}
+export async function complete(t: Task) {
+  if (await save({ ...t, status: t.status === 'Done' ? 'Todo' : 'Done' })) {
+    if (t.status !== 'Done')
+      toast.success('Task completed', {
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            void save(t)
+          },
+        },
+      })
+  }
 }
 export function Toggle({ t }: { t: Task }) {
   return (
     <button
       title={t.status === 'Done' ? 'Reopen' : 'Complete'}
       className={'check ' + t.status.split(' ').join('')}
-      onClick={() => save({ ...t, status: t.status === 'Done' ? 'Todo' : 'Done' })}
+      onClick={() => complete(t)}
     >
       {t.status === 'Done' && <CircleCheck />}
     </button>
@@ -224,7 +237,28 @@ export function Modal({
         if (e.target === e.currentTarget) close()
       }}
     >
-      <section className={drawer ? 'drawer' : 'dialog'} role="dialog" aria-modal="true">
+      <section
+        className={drawer ? 'drawer' : 'dialog'}
+        role="dialog"
+        aria-modal="true"
+        onKeyDown={(e) => {
+          if (e.key !== 'Tab') return
+          const elements = Array.from(
+            e.currentTarget.querySelectorAll<HTMLElement>(
+              'button:not(:disabled),input,textarea,select,[contenteditable=true]',
+            ),
+          ).filter((el) => el.getClientRects().length)
+          const first = elements[0],
+            last = elements.at(-1)
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault()
+            last?.focus()
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault()
+            first?.focus()
+          }
+        }}
+      >
         <button className="dismiss" title="Close" onClick={close}>
           <X />
         </button>

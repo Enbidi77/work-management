@@ -6,6 +6,7 @@ import { App, ErrorBoundary } from './App'
 import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/400.css'
 import './styles.css'
+import './glass.css'
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={client}>
     <HashRouter>
@@ -15,3 +16,4 @@ createRoot(document.getElementById('root')!).render(
     </HashRouter>
   </QueryClientProvider>,
 )
+import './tasks.css'

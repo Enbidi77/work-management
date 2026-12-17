@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { format } from 'date-fns'
+import { motion, AnimatePresence } from 'motion/react'
+import { spring } from '@/components/Glass'
+import { useState, useMemo, type ReactNode } from 'react'
 import {
   ArrowUp,
   ArrowDown,
@@ -40,13 +43,12 @@ import {
   newTask,
   context,
   Empty,
-  TaskLine,
+  Toggle,
   Quick,
   ProjectSelect,
   Options,
   overdue,
   tomorrow,
-  Heading,
   matches,
   Due,
   Priority,
@@ -58,7 +60,7 @@ const initial = { type: '', priority: '', status: '', tag: '', sort: 'Manual', q
 export function Tasks({ name }: { name: string }) {
   const d = useData(),
     p = d.prefs,
-    { project: id, set, query } = useUI()
+    { project: id, set, query, selectedId } = useUI()
   const [f, filter] = useState(initial),
     [filters, toggle] = useState(false),
     [checked, check] = useState<string[]>([]),
@@ -103,6 +105,31 @@ export function Tasks({ name }: { name: string }) {
     list.sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority))
   if (f.sort === 'Title') list.sort((a, b) => a.title.localeCompare(b.title))
   if (f.sort === 'Newest') list.sort((a, b) => b.created - a.created)
+  const children = useMemo(
+    () =>
+      Object.groupBy(
+        d.tasks.filter((x) => x.parent && x.state === 'active'),
+        (t) => t.parent!,
+      ),
+    [d.tasks],
+  )
+  const projects = useMemo(() => new Map(d.projects.map((p) => [p.id, p])), [d.projects])
+  const running = d.entries.find((e) => e.mode === 'running')
+  const selected =
+    selectedId ??
+    (today
+      ? (
+          tasks.find((t) => openTask(t) && t.status === 'In Progress' && t.planned === day()) ??
+          tasks.find((t) => openTask(t) && t.planned === day())
+        )?.id
+      : undefined)
+  function inspect(t: Task) {
+    set({
+      selectedId: t.id,
+      recent: [t.id, ...(useUI.getState().recent ?? []).filter((v) => v !== t.id)].slice(0, 5),
+    })
+    if (p.inspectorClosed) pref({ ...p, inspectorClosed: false })
+  }
   const choice = list.filter((t) => checked.includes(t.id))
   async function bulk(v: Partial<Task>) {
     if (await save(...choice.map((t) => ({ ...t, ...v })))) check([])
@@ -175,8 +202,25 @@ export function Tasks({ name }: { name: string }) {
       ;(groups[key] ??= []).push(t)
     }
   function row(t: Task) {
+    const pr = projects.get(t.project ?? '')
+    const subs = children[t.id] ?? []
+    const total = subs.length + t.checklist.length
+    const done =
+      subs.filter((s) => s.status === 'Done').length + t.checklist.filter((c) => c.done).length
+
     return (
-      <div key={t.id} className="row fullrow">
+      <motion.div
+        layout={list.length < 100}
+        layoutId={list.length < 100 ? 'task-' + t.id : undefined}
+        transition={spring}
+        key={t.id}
+        onContextMenu={context(t)}
+        className={
+          'row fullrow ' +
+          (!p.inspectorClosed && selected === t.id ? 'selected ' : '') +
+          (checked.includes(t.id) ? 'picked' : '')
+        }
+      >
         <input
           aria-label="Select task"
           type="checkbox"
@@ -185,34 +229,59 @@ export function Tasks({ name }: { name: string }) {
             check(e.target.checked ? [...checked, t.id] : checked.filter((x) => x !== t.id))
           }
         />
-        <TaskLine t={t} />
-        {name === 'Bugs' && <small>{t.bug.severity}</small>}
-        {today && (
-          <>
-            <button
-              title="Important today"
-              onClick={() => save({ ...t, important: t.important === day() ? '' : day() })}
-            >
-              <Star fill={t.important === day() ? 'orange' : 'none'} />
-            </button>
-            <button title="Plan tomorrow" onClick={() => save({ ...t, planned: tomorrow() })}>
-              <CalendarPlus />
-            </button>
-            <button
-              title="Start focus"
-              onClick={() => run({ op: 'timer', command: 'start', task: t.id, duration: p.focus })}
-            >
-              <Play />
-            </button>
-          </>
-        )}
-        {f.sort === 'Manual' && (
-          <Move t={t} list={today ? (Object.values(groups).find((g) => g.includes(t)) ?? list) : list} />
-        )}
-        <button title="Task menu" onClick={context(t)}>
-          <MoreHorizontal />
+        <Toggle t={t} />
+        <button
+          className={'row-title ' + (t.completed ? 'done' : '')}
+          aria-label={t.title}
+          onClick={() => inspect(t)}
+        >
+          <span className="truncate">{t.title}</span>
+          <small>
+            {pr && <i className="dot" style={{ background: pr.color }} />}
+            {pr?.title || 'Inbox'}
+            {t.ticket && ' · ' + t.ticket}
+            {!today && ' · ' + t.status}
+            {total > 0 && ' · ' + done + '/' + total}
+          </small>
         </button>
-      </div>
+        {running?.task === t.id && <Play fill="currentColor" />}
+        {priorities.indexOf(t.priority) < 2 && <Priority t={t} />}
+        <Due t={t} />
+        <div className="row tools-row">
+          <button title="Edit task" onClick={() => edit(t)}>
+            <SlidersHorizontal />
+          </button>
+          {name === 'Bugs' && <small>{t.bug.severity}</small>}
+          {today && (
+            <>
+              <button
+                title="Important today"
+                onClick={() => save({ ...t, important: t.important === day() ? '' : day() })}
+              >
+                <Star fill={t.important === day() ? 'orange' : 'none'} />
+              </button>
+              <button title="Plan tomorrow" onClick={() => save({ ...t, planned: tomorrow() })}>
+                <CalendarPlus />
+              </button>
+              <button
+                title="Start focus"
+                onClick={() => run({ op: 'timer', command: 'start', task: t.id, duration: p.focus })}
+              >
+                <Play />
+              </button>
+            </>
+          )}
+          {f.sort === 'Manual' && (
+            <Move
+              t={t}
+              list={today ? (Object.values(groups).find((g) => g.includes(t)) ?? list) : list}
+            />
+          )}
+          <button title="Task menu" onClick={context(t)}>
+            <MoreHorizontal />
+          </button>
+        </div>
+      </motion.div>
     )
   }
   return (
@@ -220,7 +289,7 @@ export function Tasks({ name }: { name: string }) {
       {projectView && pr && (
         <section className="panel pad mb-5">
           <div className="row">
-            <button className="link" onClick={() => set({ project: '' })}>
+            <button className="link" onClick={() => set({ project: '', selectedId: undefined })}>
               All projects
             </button>
             {pr.repo && (
@@ -256,8 +325,12 @@ export function Tasks({ name }: { name: string }) {
             ))}
         </section>
       )}
-      <div className="row toolbar">
-        <h1>{projectView ? pr?.title : name}</h1>
+      <div className={'row toolbar ' + (today ? 'today-head' : '')}>
+        <div className="grow">
+          <h1>{projectView ? pr?.title : name}</h1>
+          {today && <p>{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>}
+        </div>
+        {today && <Ring tasks={list} />}
         {projectView && (
           <Button variant="outline" onClick={() => boardView(!board)}>
             {board ? 'List' : 'Kanban'}
@@ -267,9 +340,12 @@ export function Tasks({ name }: { name: string }) {
           <SlidersHorizontal />
           Filters
         </Button>
-        <Button onClick={() => edit(newTask(defaults))}>
+        <Button
+          className={today ? 'add-today' : ''}
+          onClick={() => (today ? set({ quick: true }) : edit(newTask(defaults)))}
+        >
           <Plus />
-          Add {name === 'Bugs' ? 'bug' : 'task'}
+          {today ? 'Quick Add' : name === 'Bugs' ? 'Add bug' : 'Add task'}
         </Button>
       </div>
       {filters && (
@@ -316,27 +392,23 @@ export function Tasks({ name }: { name: string }) {
           </button>
         </div>
       )}
-      {today && (
-        <div className="panel pad mb-4">
-          <Progress tasks={list} />
-          <div className="row mt-3">
-            <small>
-              Star up to three priorities ·{' '}
-              {tasks.filter((t) => t.important === day() && openTask(t)).length}/3
-            </small>
-            <button
-              className="link ml-auto"
-              onClick={() =>
-                save(
-                  ...list
-                    .filter((t) => openTask(t) && t.planned <= day())
-                    .map((t) => ({ ...t, planned: tomorrow() })),
-                )
-              }
-            >
-              Move unfinished to tomorrow
-            </button>
-          </div>
+      {today && filters && (
+        <div className="row mb-3">
+          <small>
+            Today's priorities · {tasks.filter((t) => t.important === day() && openTask(t)).length}/3
+          </small>
+          <button
+            className="link ml-auto"
+            onClick={() =>
+              save(
+                ...list
+                  .filter((t) => openTask(t) && t.planned <= day())
+                  .map((t) => ({ ...t, planned: tomorrow() })),
+              )
+            }
+          >
+            Move unfinished to tomorrow
+          </button>
         </div>
       )}
       {kanban ? (
@@ -358,25 +430,26 @@ export function Tasks({ name }: { name: string }) {
               <button onClick={() => check([])}>Clear</button>
             </div>
           )}
-          <section className="panel pad">
-            <Quick defaults={defaults} />
-            {today
-              ? [
-                  'Overdue',
-                  'Planned for today',
-                  'In progress',
-                  'Waiting or blocked',
-                  'Completed today',
-                ].map(
-                  (g) =>
-                    groups[g] && (
-                      <section key={g} className="mt-4">
-                        <Heading title={g} />
-                        {groups[g].map(row)}
-                      </section>
-                    ),
-                )
-              : list.map(row)}
+          <section className="task-stack">
+            {today ? (
+              Object.entries({
+                Overdue: 'Overdue',
+                'In progress': 'In Progress',
+                'Planned for today': 'Up Next',
+                'Waiting or blocked': 'Waiting on Others',
+                'Completed today': 'Completed',
+              }).map(
+                ([key, label]) =>
+                  groups[key] && (
+                    <Group key={key} label={label} count={groups[key].length}>
+                      <Rows list={groups[key]} render={row} />
+                    </Group>
+                  ),
+              )
+            ) : (
+              <Rows list={list} render={row} />
+            )}
+            <Quick defaults={defaults} label={today ? 'Add a task for today' : 'Add a task…'} />
             {!list.length && <Empty>No matching tasks</Empty>}
           </section>
         </>
@@ -458,8 +531,16 @@ function Column({
   list: Task[]
   defaults: Partial<Task>
 }) {
-  const { prefs: p } = useData(),
-    collapsed = p.collapsed.includes(status)
+  const { prefs: p, tasks } = useData()
+  const subs = useMemo(
+    () =>
+      Object.groupBy(
+        tasks.filter((x) => x.state === 'active' && x.parent),
+        (v) => v.parent!,
+      ),
+    [tasks],
+  )
+  const collapsed = p.collapsed.includes(status)
   const { setNodeRef, isOver } = useDroppable({ id: status })
   return (
     <section
@@ -490,19 +571,22 @@ function Column({
       </div>
       {!collapsed && (
         <SortableContext items={list} strategy={verticalListSortingStrategy}>
-          {list.map((t) => (
-            <Card key={t.id} t={t} list={list} />
-          ))}
+          <Rows
+            list={list}
+            render={(t) => <Card key={t.id} t={t} list={list} subs={subs[t.id] ?? []} />}
+          />
         </SortableContext>
       )}
     </section>
   )
 }
-function Card({ t, list }: { t: Task; list: Task[] }) {
+function Card({ t, list, subs }: { t: Task; list: Task[]; subs: Task[] }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: t.id,
   })
-  const subs = active(useData().tasks).filter((v) => v.parent === t.id)
+  const { prefs: p } = useData()
+  const { set } = useUI()
+
   return (
     <div
       ref={setNodeRef}
@@ -520,6 +604,16 @@ function Card({ t, list }: { t: Task; list: Task[] }) {
         </span>
         <ProjectTag id={t.project} />
         <Priority t={t} />
+        <button
+          className="ml-auto"
+          title="Inspect task"
+          onClick={() => {
+            set({ selectedId: t.id })
+            if (p.inspectorClosed) pref({ ...p, inspectorClosed: false })
+          }}
+        >
+          <MoreHorizontal />
+        </button>
       </div>
       <button className="my-3 text-left whitespace-normal!" onClick={() => edit(t)}>
         {t.title}
@@ -543,5 +637,61 @@ function Card({ t, list }: { t: Task; list: Task[] }) {
         <Move t={t} list={list} />
       </div>
     </div>
+  )
+}
+
+function Ring({ tasks }: { tasks: Task[] }) {
+  const n = tasks.filter((t) => t.completed).length
+  return (
+    <div className="progress-ring" aria-label={n + ' of ' + tasks.length + ' tasks complete'}>
+      <svg viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="19" />
+        <circle
+          cx="22"
+          cy="22"
+          r="19"
+          pathLength="100"
+          style={{ strokeDasharray: (100 * n) / (tasks.length || 1) + ' 100' }}
+        />
+      </svg>
+      {n}/{tasks.length}
+    </div>
+  )
+}
+function Group({ label, count, children }: { label: string; count: number; children: ReactNode }) {
+  const [open, toggle] = useState(true)
+  return (
+    <section className="task-group">
+      <button aria-expanded={open} onClick={() => toggle(!open)}>
+        {open ? <ChevronDown /> : <ChevronRight />}
+        {label}
+        <small>{count}</small>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}
+function Rows({ list, render }: { list: Task[]; render: (t: Task) => ReactNode }) {
+  const [limit, more] = useState(100)
+  return (
+    <>
+      {list.slice(0, limit).map(render)}
+      {list.length > limit && (
+        <button className="link" onClick={() => more(limit + 100)}>
+          Show next tasks · {list.length - limit} remaining
+        </button>
+      )}
+    </>
   )
 }

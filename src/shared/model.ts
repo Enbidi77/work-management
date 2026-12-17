@@ -76,6 +76,7 @@ export const task = z.object({
   status: z.enum(statuses).default('Todo'),
   planned: date,
   due: date,
+  dueTime: z.union([z.iso.time({ precision: -1 }), z.literal('')]).default(''),
   start: date,
   estimate: num.max(1000000).default(0),
   tags,
@@ -171,6 +172,22 @@ export const prefs = z.object({
   keys: z.record(z.string(), z.string().max(60)).default(shortcuts),
   filters: z.record(z.string(), z.record(z.string(), z.string())).default({}),
   collapsed: z.array(z.string()).default([]),
+  inspectorWidth: z.number().min(320).max(460).default(358),
+  inspectorClosed: z.boolean().default(false),
+  folded: z.array(z.string()).default([]),
+  wallpaper: z
+    .enum(['Liquid Glass', 'Blue', 'Purple', 'Neutral', 'Custom', 'Solid'])
+    .default('Liquid Glass'),
+  background: z
+    .string()
+    .max(12000000)
+    .regex(/^$|^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/)
+    .default(''),
+  reduceGlass: z.boolean().default(false),
+  accent: z
+    .string()
+    .regex(/^#[a-f0-9]{6}$/i)
+    .default('#007aff'),
   sidebar: z.boolean().default(false),
   width: num.max(340).min(185).default(222),
 })

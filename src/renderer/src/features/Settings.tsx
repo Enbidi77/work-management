@@ -19,7 +19,7 @@ export function Settings() {
       return
     if (await run({ op: 'workspace', demo: !d.demo, remove })) {
       useUI.getState().set({ project: '' })
-      go('/dashboard')
+      go('/today')
     }
   }
   return (
@@ -51,6 +51,49 @@ export function Settings() {
         }}
       >
         <h2>Preferences</h2>
+        <div className="fields">
+          <label>
+            Wallpaper
+            <Options
+              values={['Liquid Glass', 'Blue', 'Purple', 'Neutral', 'Custom', 'Solid']}
+              value={p.wallpaper}
+              onChange={(v) => change({ ...p, wallpaper: v as typeof p.wallpaper })}
+            />
+          </label>
+          <label>
+            Accent color
+            <input
+              type="color"
+              value={p.accent}
+              onChange={(e) => change({ ...p, accent: e.target.value })}
+            />
+          </label>
+        </div>
+        {p.wallpaper === 'Custom' && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              try {
+                const background = await window.desk.pick('image')
+                if (background) change({ ...p, background })
+              } catch (e) {
+                toast.error(String(e))
+              }
+            }}
+          >
+            {p.background ? 'Replace wallpaper' : 'Choose local image'}
+          </Button>
+        )}
+        <label className="row">
+          <input
+            style={{ width: 'auto' }}
+            type="checkbox"
+            checked={p.reduceGlass}
+            onChange={() => change({ ...p, reduceGlass: !p.reduceGlass })}
+          />
+          Reduce transparency
+        </label>
         <div className="fields">
           <label>
             Name

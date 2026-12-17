@@ -15,11 +15,17 @@ The workspace was empty at kickoff. All six phases now have source and verificat
 
 - Installation, development launch, lint, typecheck, production build, and Windows NSIS packaging succeeded.
 - Nine Vitest tests exercise React controls, recurrence, priority limits, timer intervals, historical report data, FTS, dependencies and restore.
-- Four Playwright tests run against actual Electron windows. They cover creating and finding a task, explicit process restart with a running timer, archive and restore, technical notes, quick capture, Kanban status changes, bug details, independent scheduling fields and edited report exports. The export test substitutes a temporary destination for the native Save dialog and checks Markdown content, CSV content and the PDF signature.
+- Five Playwright tests run against actual Electron windows. They cover creating and finding a task, explicit process restart with a running timer, archive and restore, technical notes, quick capture, Quick Add drafts, inspector persistence, focus mode, Kanban status changes, bug details, independent scheduling fields and edited report exports. The export test substitutes a temporary destination for the native Save dialog and checks Markdown content, CSV content and the PDF signature.
 - The packaged smoke check launches the executable with a disposable profile and confirms a written task remains after renderer reload. It also checks dark theme persistence at 960 × 680. The dashboard screenshot is from the packaged executable.
-- The setup file SHA-256 is `D0F2D59516008E20662E4BB57AC3FE11E12A22662192D56DBE3826C71981B182`.
+- The setup file SHA-256 is `653DF77474CEF5274CD0426BC6C91397EA4A46C5D4CA1D491814E501350EE794`.
 
-One restart test run encountered an open task drawer that intercepted navigation. The test now asserts timer recovery before pressing Escape and continuing. The final full run passed all 13 tests.
+One restart test run encountered an open task drawer that intercepted navigation. The test now asserts timer recovery before pressing Escape and continuing. The final full run passed all 14 tests.
+
+## Liquid Glass redesign
+
+Today now opens first. The layout uses the existing SQLite preferences for inspector width, sidebar groups, wallpaper, accent and reduced transparency. The installer and unpacked app were rebuilt. The packaged smoke test verified SQLite writes, reload and dark mode in a disposable profile.
+
+Electron screenshots covered 960 × 680, 1280 × 720, 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440. See [Today](docs/today.png), [dark appearance](docs/today-dark.png) and [focus mode](docs/focus.png). Additional checks in an isolated profile verified reduced transparency after reload, a 2,000-task batch, finding the last task, opening its inspector and updating its due time. Lists and board columns reveal items in batches of 100. This was a functional check, not a hardware performance benchmark.
 
 ## Manual checks still needed
 

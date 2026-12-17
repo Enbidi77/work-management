@@ -244,6 +244,7 @@ export function Details({ item }: { item: Item }) {
               {select('priority', 'Priority', priorities)}
               {field('planned', 'Planned date', 'date')}
               {field('due', 'Deadline', 'date')}
+              {field('dueTime', 'Due time', 'time')}
               {field('start', 'Start date', 'date')}
               {field('estimate', 'Estimate (minutes)', 'number')}
               {tags}

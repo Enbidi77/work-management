@@ -8,7 +8,7 @@ async function launch() {
   app = await _electron.launch({ args: ['.'], env: { ...process.env, DEVDESK_TEST_DIR: home } })
   w = await app.firstWindow()
   w.on('pageerror', (e) => errors.push(e.message))
-  await expect(w.locator('.hero')).toBeVisible()
+  await expect(w.locator('.today-head')).toBeVisible()
 }
 test.beforeEach(async () => {
   errors.length = 0
@@ -129,4 +129,23 @@ test('exports a saved report to Markdown, CSV and a real PDF', async () => {
       .poll(() => (existsSync(target) ? readFileSync(target).toString('utf8').slice(0, 200) : ''))
       .toContain(format === 'pdf' ? '%PDF' : 'Validate purchase totals')
   }
+})
+test('keeps Quick Add drafts, saves the inspector, and exits focus mode', async () => {
+  await w.keyboard.press('Control+Shift+Space')
+  const title = w.getByPlaceholder('What needs doing?')
+  await title.fill('Review daily build')
+  await w.keyboard.press('Escape')
+  await w.keyboard.press('Control+Shift+Space')
+  await expect(title).toHaveValue('Review daily build')
+  await title.press('Enter')
+  await button('Review daily build').click()
+  await w.getByPlaceholder('What comes next?').fill('Inspect build logs')
+  await w.getByTitle('Focus mode', { exact: true }).click()
+  await expect(w.locator('aside')).toHaveCount(0)
+  await button('Exit focus').click()
+  await w.getByTitle('Close inspector').click()
+  await expect(w.locator('.inspection')).toHaveCount(0)
+  await w.reload()
+  await button('Review daily build').click()
+  await expect(w.getByPlaceholder('What comes next?')).toHaveValue('Inspect build logs')
 })
