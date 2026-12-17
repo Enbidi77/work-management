@@ -1,0 +1,175 @@
+.tools {
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+.tools button {
+  padding: 6px;
+}
+.ProseMirror {
+  outline: none;
+  min-height: 110px;
+  padding-block: 9px;
+  overflow-wrap: anywhere;
+}
+.ProseMirror h2 {
+  font-size: 19px;
+  margin-top: 10px;
+}
+.ProseMirror p {
+  color: var(--ink);
+  margin: 5px 0;
+}
+.ProseMirror ul {
+  list-style: disc inside;
+}
+.ProseMirror ol {
+  list-style: decimal inside;
+}
+.ProseMirror li p {
+  display: inline;
+}
+.ProseMirror li[data-type='taskItem'],
+.ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ProseMirror table {
+  width: 100%;
+}
+.ProseMirror :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.ProseMirror a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+pre,
+.source,
+.ProseMirror pre {
+  font:
+    12px/1.65 'JetBrains Mono',
+    monospace;
+  background: #202337;
+  color: #dee2ff;
+  padding: 14px;
+  border-radius: 9px;
+  overflow: auto;
+  max-height: 310px;
+  margin: 10px 0;
+}
+.hljs-keyword,
+.hljs-tag,
+.hljs-literal {
+  color: #c4a4ff;
+}
+.hljs-number,
+.hljs-title,
+.hljs-attr {
+  color: #7dcaff;
+}
+.hljs-string {
+  color: #83e3c7;
+}
+.hljs-comment {
+  color: #acaec2;
+}
+.calendar {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.calendar section {
+  padding: 9px;
+  min-height: 105px;
+  background: var(--card);
+}
+.calendar .current,
+.results .current {
+  background: var(--soft);
+  color: var(--accent);
+}
+.event {
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-size: 12px;
+  white-space: normal;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 4px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.results {
+  margin-top: 14px;
+  max-height: 55vh;
+  overflow: auto;
+}
+.results button {
+  display: flex;
+  width: 100%;
+  padding: 9px 12px;
+  justify-content: space-between;
+}
+.activeclock:empty {
+  display: none;
+}
+.activeclock {
+  color: var(--accent);
+}
+@media (max-width: 1100px) {
+  header:has(.activeclock span) .search {
+    font-size: 0;
+    width: auto;
+  }
+  header:has(.activeclock span) kbd {
+    display: none;
+  }
+}
+@media (max-width: 1030px) {
+  header .search {
+    font-size: 0;
+    width: auto;
+  }
+  header kbd {
+    display: none;
+  }
+  .metric:last-child .spark {
+    display: none;
+  }
+  .fullrow {
+    gap: 6px;
+  }
+  .fullrow .arrows {
+    flex-direction: column;
+  }
+  .taskline {
+    gap: 6px;
+  }
+}
+@media (max-width: 1160px) {
+  .fullrow .taskline small {
+    font-size: 11px;
+  }
+  .fullrow:has(button[title='Important today']) .priority {
+    display: none;
+  }
+}
+.drawer .details button:not(.primary) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dark .tag {
+  color: color-mix(in srgb, currentColor 70%, white);
+}
+header .primary,
+header .controls {
+  flex-shrink: 0;
+}

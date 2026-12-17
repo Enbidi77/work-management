@@ -1,0 +1,392 @@
+@import 'tailwindcss';
+:root {
+  font:
+    14px 'Inter Variable',
+    sans-serif;
+  --bg: #f8f9fc;
+  --side: #f4f5fa;
+  --card: #fff;
+  --ink: #1c2134;
+  --text: #40475c;
+  --muted: #697187;
+  --line: #e4e7ef;
+  --hover: #eceef6;
+  --accent: #594ce2;
+  --soft: #e8e7ff;
+  --shadow: 0 2px 5px #20235704;
+  --red: #ce3c51;
+  --green: #078861;
+  --orange: #c56a11;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #14151c;
+  --side: #191a24;
+  --card: #20222e;
+  --ink: #f0f2ff;
+  --text: #d2d6e7;
+  --muted: #a2aac4;
+  --line: #323646;
+  --hover: #303346;
+  --accent: #a49aff;
+  --soft: #35335c;
+  --red: #ff8391;
+  --green: #58d5ab;
+  --orange: #ffb870;
+}
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover {
+  scrollbar-color: color-mix(in srgb, var(--muted) 30%, transparent) transparent;
+}
+svg.lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+  border-radius: 7px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:hover,
+a:hover {
+  background: var(--hover);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.primary,
+.primary:hover {
+  background: #5e50e6;
+  color: white;
+  box-shadow:
+    inset 0 1px #ffffff29,
+    0 2px 4px #4332b619;
+}
+.primary:hover {
+  background: #5142ce;
+}
+.outline-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.danger {
+  color: var(--red);
+}
+.shell {
+  display: grid;
+  height: 100vh;
+  overflow: hidden;
+}
+aside,
+.content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+aside {
+  position: relative;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.resize {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+button,
+input,
+select,
+a,
+textarea,
+summary,
+.nodrag {
+  -webkit-app-region: no-drag;
+}
+.brand,
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  flex-shrink: 0;
+}
+.brand {
+  padding: 0 20px;
+  font-size: 19px;
+  letter-spacing: -0.75px;
+}
+.brand i,
+.profile i {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #8474fa, #5041de);
+  width: 29px;
+  height: 29px;
+  color: white;
+  border-radius: 8px;
+  font-style: normal;
+}
+.brand svg.lucide {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+}
+nav {
+  flex: 1;
+  overflow: auto;
+  padding: 0 10px 14px;
+}
+h6 {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 19px 11px 7px;
+}
+nav > div:first-child h6 {
+  margin-top: 10px;
+}
+nav a,
+nav button,
+.profile {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 11px;
+  height: 34px;
+  margin: 1px 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 7px;
+  width: 100%;
+}
+nav svg,
+header svg {
+  color: var(--muted);
+}
+nav .chosen,
+nav .chosen:hover {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 630;
+}
+.chosen svg,
+.primary svg {
+  color: inherit;
+}
+nav small {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.profile {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  height: 67px;
+  padding: 0 17px;
+  text-align: left;
+  font-weight: 600;
+}
+.profile i {
+  border-radius: 50%;
+  font-size: 12px;
+  background: #dfdefd;
+  color: #4940b9;
+}
+.profile small {
+  display: block;
+  font-weight: 430;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.profile svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.mini :is(span, b, small, .profile svg) {
+  display: none;
+}
+.mini h6 {
+  font-size: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 10px;
+}
+.mini :is(a, button, .brand) {
+  justify-content: center;
+  padding: 0;
+}
+header {
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+  padding-left: 19px;
+  font-size: 13px;
+  gap: 12px;
+}
+header button:not(.primary) {
+  height: 32px;
+  min-width: 28px;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+header strong {
+  font-weight: 550;
+}
+header .search {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 9px;
+  color: var(--muted);
+  font-weight: 400;
+  width: clamp(135px, 17vw, 260px);
+}
+kbd {
+  margin-left: auto;
+  font: 11px 'Inter Variable';
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.controls {
+  display: flex;
+  align-self: stretch;
+  border-left: 1px solid var(--line);
+}
+header .controls button {
+  height: 100%;
+  width: 40px;
+  border-radius: 0;
+}
+.controls button:last-child:hover {
+  background: #d94155;
+}
+.controls svg.lucide {
+  width: 14px;
+}
+main {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.page {
+  max-width: 1620px;
+  margin: auto;
+  padding: 26px clamp(18px, 2.3vw, 42px) 40px;
+}
+h1,
+h2,
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+h1 {
+  font-size: 25px;
+}
+h2 {
+  font-size: 16px;
+}
+h3 {
+  font-size: 14px;
+}
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px;
+  text-align: center;
+  color: var(--muted);
+}
+.skeleton {
+  margin: 5%;
+  height: 80vh;
+  border-radius: 16px;
+  background: var(--hover);
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+}
+@media (max-width: 1120px) {
+  .crumb {
+    display: none;
+  }
+  header {
+    gap: 7px;
+  }
+  .controls button {
+    max-width: 32px;
+  }
+}
+@media (max-height: 850px) {
+  nav a,
+  nav button {
+    height: 30px;
+  }
+  h6 {
+    margin-top: 12px;
+  }
+  .profile {
+    height: 56px;
+  }
+}

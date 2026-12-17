@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "DevDesk (Electron)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "${workspaceFolder}/node_modules/electron-vite/bin/electron-vite.js",
+        "dev",
+        "--sourcemap",
+        "--inspect=5858",
+        "--remoteDebuggingPort=9222",
+        "--",
+        "--user-data-dir=${workspaceFolder}/.tmp/vscode-profile"
+      ],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": null,
+        "DEVDESK_TEST_DIR": null
+      },
+      "attachSimplePort": 5858,
+      "timeout": 60000,
+      "outFiles": ["${workspaceFolder}/out/main/**/*.js"],
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"],
+      "console": "integratedTerminal",
+      "presentation": { "order": 1 }
+    },
+    {
+      "name": "DevDesk (attach React)",
+      "type": "chrome",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9222,
+      "timeout": 60000,
+      "urlFilter": "http://localhost:*/*",
+      "webRoot": "${workspaceFolder}/src/renderer",
+      "presentation": { "order": 3 }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "DevDesk (Electron + React)",
+      "configurations": ["DevDesk (Electron)", "DevDesk (attach React)"],
+      "stopAll": true,
+      "presentation": { "order": 2 }
+    }
+  ]
+}

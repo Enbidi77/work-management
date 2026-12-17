@@ -1,0 +1,20 @@
+appId: local.devdesk.desktop
+productName: DevDesk
+directories:
+  output: release
+files:
+  - out/**/*
+extraResources:
+  - from: src/main/database/migrations
+    to: migrations
+  - resources/icon.png
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
+win:
+  target: nsis
+  icon: resources/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+npmRebuild: false
